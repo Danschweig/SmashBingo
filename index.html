@@ -89,10 +89,40 @@
         </div>
       </section>
 
+      <section class="tier-list-panel" aria-labelledby="tierListHeading">
+        <div class="tier-list-heading">
+          <div>
+            <p class="step-label"><span>02</span> Meta-Check</p>
+            <h2 id="tierListHeading">Offizielle Tier List</h2>
+          </div>
+          <span class="tier-list-edition">2026</span>
+        </div>
+        <figure class="tier-list-figure">
+          <div class="tier-list-image">
+            <img
+              src="assets/smash-ultimate-tier-list-2026.png"
+              width="1200"
+              height="1186"
+              loading="lazy"
+              decoding="async"
+              alt="Vierte offizielle Super Smash Bros. Ultimate Tier List von UltRank, von S bis E"
+            />
+          </div>
+          <figcaption>
+            4th Official Smash Ultimate Tier List ·
+            <a
+              href="https://medium.com/@ultrankssb/the-fourth-ultrank-tier-list-2026-9c5f6964f7e3"
+              target="_blank"
+              rel="noopener noreferrer"
+            >Quelle: UltRank</a>
+          </figcaption>
+        </figure>
+      </section>
+
       <section class="leaderboard-panel" aria-labelledby="leaderboardHeading">
         <div class="panel-heading">
           <div>
-            <p class="step-label"><span>02</span> Gesamtwertung</p>
+            <p class="step-label"><span>03</span> Gesamtwertung</p>
             <h2 id="leaderboardHeading">Leaderboard</h2>
           </div>
           <button id="leaderboardEditButton" class="leaderboard-edit-button" type="button" disabled>Edit</button>
@@ -106,7 +136,7 @@
       <section class="evening-panel" aria-labelledby="eveningHeading">
         <div class="panel-heading">
           <div>
-            <p class="step-label"><span>03</span> Spieleabende</p>
+            <p class="step-label"><span>04</span> Spieleabende</p>
             <h2 id="eveningHeading">Eure Abend-Statistik</h2>
           </div>
         </div>
@@ -123,14 +153,14 @@
                 <option>Daniel</option><option>Fabian</option><option>Tim</option>
               </select>
             </label>
-            <label for="eveningSchissPlayer">Schiss
-              <select id="eveningSchissPlayer" required>
+            <label for="eveningSchissPlayer">Schiss (optional)
+              <select id="eveningSchissPlayer">
                 <option value="">Namen wählen</option>
                 <option>Daniel</option><option>Fabian</option><option>Tim</option>
               </select>
             </label>
             <label for="eveningSchissScore">Schiss-Wert (1–10)
-              <input id="eveningSchissScore" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="1–10" required />
+              <input id="eveningSchissScore" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="1–10" />
             </label>
           </fieldset>
           <div class="evening-actions">
@@ -161,35 +191,6 @@
         </details>
       </section>
 
-      <section class="tier-list-panel" aria-labelledby="tierListHeading">
-        <div class="tier-list-heading">
-          <div>
-            <p class="step-label"><span>04</span> Meta-Check</p>
-            <h2 id="tierListHeading">Offizielle Tier List</h2>
-          </div>
-          <span class="tier-list-edition">2026</span>
-        </div>
-        <figure class="tier-list-figure">
-          <div class="tier-list-image">
-            <img
-              src="assets/smash-ultimate-tier-list-2026.png"
-              width="1200"
-              height="1186"
-              loading="lazy"
-              decoding="async"
-              alt="Vierte offizielle Super Smash Bros. Ultimate Tier List von UltRank, von S bis E"
-            />
-          </div>
-          <figcaption>
-            4th Official Smash Ultimate Tier List ·
-            <a
-              href="https://medium.com/@ultrankssb/the-fourth-ultrank-tier-list-2026-9c5f6964f7e3"
-              target="_blank"
-              rel="noopener noreferrer"
-            >Quelle: UltRank</a>
-          </figcaption>
-        </figure>
-      </section>
     </main>
 
     <dialog id="confirmDialog" class="confirm-dialog" aria-labelledby="confirmDialogTitle" aria-describedby="confirmDialogMessage">

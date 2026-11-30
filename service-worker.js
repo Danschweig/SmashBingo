@@ -1,4 +1,4 @@
-const CACHE_NAME = "smash-bingo-v17";
+const CACHE_NAME = "smash-bingo-v19";
 const APP_FILES = [
   "./",
   "index.html",

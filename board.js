@@ -393,6 +393,7 @@ function toggleBonus() {
   if (!canEditRound()) return;
   if (!currentBonus) return;
   bonusMarked = !bonusMarked;
+  renderBingoStatus();
   renderBonus();
   saveBoard();
   showToast(bonusMarked ? "Extra Bonus-Bingo geschafft!" : "Bonus-Markierung entfernt");
@@ -411,6 +412,16 @@ function getLines() {
   return lines;
 }
 
+function roundBingoTotal() {
+  return winningLineCount + Number(Boolean(currentBonus && bonusMarked));
+}
+
+function renderBingoStatus() {
+  const total = roundBingoTotal();
+  elements.boardStatus.textContent = total > 1 ? `BINGO × ${total}!` : total === 1 ? "BINGO!" : "";
+  elements.boardStatus.classList.toggle("is-success", total > 0);
+}
+
 function updateWinningLines(allowSound = false) {
   elements.board.querySelectorAll(".bingo-cell").forEach((cell) => cell.classList.remove("is-winning"));
   const winningLines = getLines().filter((line) => line.every((index) => markedCells.has(index)));
@@ -418,14 +429,6 @@ function updateWinningLines(allowSound = false) {
   winningLines.flat().forEach((index) => {
     elements.board.querySelector(`.bingo-cell[data-index="${index}"]`)?.classList.add("is-winning");
   });
-
-  if (winningLines.length) {
-    elements.boardStatus.textContent = winningLines.length > 1 ? `BINGO × ${winningLines.length}!` : "BINGO!";
-    elements.boardStatus.classList.add("is-success");
-  } else {
-    elements.boardStatus.textContent = "";
-    elements.boardStatus.classList.remove("is-success");
-  }
 
   const boardIsFull = currentBoard.length > 0 && markedCells.size === currentBoard.length;
   if (allowSound) {
@@ -439,6 +442,7 @@ function updateWinningLines(allowSound = false) {
     else if (winningLineCount < 1 && winningLines.length >= 1) playBingoSound("single", "Bingo!", 5);
   }
   winningLineCount = winningLines.length;
+  renderBingoStatus();
   boardWasFull = boardIsFull;
   renderRoundControls();
 }
@@ -546,7 +550,7 @@ function canEditRound() {
 function renderRoundControls() {
   const hasBoard = currentBoard.length > 0;
   const locked = !canEditRound();
-  const score = winningLineCount + Number(Boolean(currentBonus && bonusMarked));
+  const score = roundBingoTotal();
   for (const button of elements.playerButtons) {
     const active = button.dataset.player === (hasBoard && roundState !== "completed" ? roundPlayer : selectedPlayer);
     button.classList.toggle("is-active", active);
@@ -592,7 +596,7 @@ async function finishRound() {
   roundError = "";
   renderRoundControls();
   try {
-    const score = winningLineCount + Number(Boolean(currentBonus && bonusMarked));
+    const score = roundBingoTotal();
     if (roundState !== "pending" && !(await requestConfirmation({
       title: "Runde abschließen?",
       message: roundPlayer + " erhält " + score + " Bingos inklusive Bonus. Danach ist dieses Board abgeschlossen.",

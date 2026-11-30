@@ -12,10 +12,11 @@ export function validEveningDate(value) {
 
 export function validateEvening(value) {
   if (!value || !validEveningDate(value.date) || !PLAYERS.includes(value.winner)
-    || !PLAYERS.includes(value.schissPlayer) || !Number.isInteger(value.schissScore)
-    || value.schissScore < 1 || value.schissScore > 10
+    || !((value.schissPlayer === null && value.schissScore === null)
+      || (PLAYERS.includes(value.schissPlayer) && Number.isInteger(value.schissScore)
+        && value.schissScore >= 1 && value.schissScore <= 10))
     || !Number.isSafeInteger(value.revision) || value.revision < 0 || value.revision > 1000000000) {
-    throw new Error("Bitte Datum, beide Namen und einen ganzen Schiss-Wert von 1 bis 10 eintragen.");
+    throw new Error("Bitte Datum und Gewinner eintragen. Für Schiss entweder beide Felder leer lassen oder einen Namen und einen ganzen Wert von 1 bis 10 angeben.");
   }
 }
 
@@ -24,6 +25,7 @@ export function calculateEveningStats(evenings) {
   for (const evening of evenings) {
     try { validateEvening(evening); } catch { continue; }
     stats.find((stat) => stat.player === evening.winner).wins += 1;
+    if (evening.schissPlayer === null) continue;
     const stat = stats.find((item) => item.player === evening.schissPlayer);
     stat.schissCount += 1;
     stat.schissTotal += evening.schissScore;

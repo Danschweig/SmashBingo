@@ -5,18 +5,20 @@ import { validEveningDate, validateEvening, calculateEveningStats, recordEvening
 
 const evening = { date: "2026-10-29", winner: "Daniel", schissPlayer: "Tim", schissScore: 7, revision: 0 };
 validateEvening(evening);
+const noSchiss = { ...evening, date: "2026-11-01", schissPlayer: null, schissScore: null };
+validateEvening(noSchiss);
 for (const date of ["2026-02-29", "2026-02-30", "2026-13-01", "2026-10-00", "29.10.2026", "2026-1-1", "1999-12-31", null]) {
   assert.equal(validEveningDate(date), false);
 }
 assert(validEveningDate("2028-02-29"));
-for (const invalid of [null, { ...evening, winner: "Other" }, { ...evening, schissPlayer: "Other" },
+for (const invalid of [{ ...evening, schissPlayer: null }, { ...evening, schissScore: null }, null, { ...evening, winner: "Other" }, { ...evening, schissPlayer: "Other" },
   ...[0, 11, 1.5, "5", NaN].map((schissScore) => ({ ...evening, schissScore })),
   ...[-1, 1.5, Infinity, 1000000001].map((revision) => ({ ...evening, revision }))]) {
   assert.throws(() => validateEvening(invalid));
 }
-const stats = calculateEveningStats([evening, { ...evening, date: "2026-10-30", winner: "Fabian", schissScore: 10 },
+const stats = calculateEveningStats([noSchiss, evening, { ...evening, date: "2026-10-30", winner: "Fabian", schissScore: 10 },
   { ...evening, date: "2026-10-31", schissPlayer: "Daniel", schissScore: 1 }, { ...evening, schissScore: 99 }]);
-assert.equal(stats.find((s) => s.player === "Daniel").wins, 2);
+assert.equal(stats.find((s) => s.player === "Daniel").wins, 3);
 assert.equal(stats.find((s) => s.player === "Fabian").wins, 1);
 assert.equal(stats.find((s) => s.player === "Fabian").schissAverage, null);
 assert.equal(stats.find((s) => s.player === "Tim").schissCount, 2);
@@ -53,6 +55,9 @@ assert.equal(documents.size, 2, "Different dates keep separate history");
 assert([...documents.keys()].every((key) => key.startsWith("smashBingoEvenings/")), "No writes to pool, rounds, leaderboard or Schafkopf");
 await assert.rejects(recordEvening({ ...api, runTransaction: async () => { throw new Error("unavailable"); } }, {}, evening), /unavailable/);
 
+await recordEvening(api, {}, noSchiss);
+assert.equal(documents.get("smashBingoEvenings/2026-11-01").schissScore, null);
+
 const source = (await fs.readFile(new URL("../evenings.js", import.meta.url), "utf8"))
   .replace(/^import .*;\r?\n/gm, "").replaceAll("export ", "");
 function editorHarness(draft, saveAction = async (data) => data.revision + 1) {
@@ -83,6 +88,21 @@ function editorHarness(draft, saveAction = async (data) => data.revision + 1) {
     submit: () => get("#eveningForm").listeners.submit({ preventDefault() {} }),
   };
 }
+const optional = editorHarness();
+optional.live();
+optional.input("eveningDate", noSchiss.date);
+optional.input("eveningWinner", "Daniel");
+await optional.submit();
+assert.equal(optional.submitted[0].schissPlayer, null);
+assert.equal(optional.submitted[0].schissScore, null);
+optional.live([{ ...noSchiss, revision: 1 }]);
+optional.get("#eveningReload").listeners.click();
+assert.equal(optional.get("#eveningSchissScore").value, "");
+assert.equal(optional.get("#eveningHistory").children[0].children[2].textContent, "Kein Schiss");
+optional.input("eveningSchissPlayer", "Tim");
+await optional.submit();
+assert.equal(optional.submitted.length, 1, "A partial Schiss entry is rejected");
+
 const editor = editorHarness();
 assert(editor.get("#eveningSave").disabled, "Saving needs a confirmed live snapshot");
 editor.live();

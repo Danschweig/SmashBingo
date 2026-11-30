@@ -44,7 +44,7 @@ export function createEveningEditor(store) {
     revision = evening?.revision ?? 0;
     winner.value = evening?.winner ?? "";
     player.value = evening?.schissPlayer ?? "";
-    score.value = evening ? String(evening.schissScore) : "";
+    score.value = evening?.schissScore != null ? String(evening.schissScore) : "";
     dirty = false;
   }
   function renderControls() {
@@ -90,7 +90,7 @@ export function createEveningEditor(store) {
       dateCell.append(button);
       row.append(dateCell);
       cell(row, evening.winner);
-      cell(row, evening.schissPlayer + " · " + evening.schissScore + " / 10");
+      cell(row, evening.schissPlayer === null ? "Kein Schiss" : evening.schissPlayer + " · " + evening.schissScore + " / 10");
       history.append(row);
     }
   }
@@ -118,8 +118,8 @@ export function createEveningEditor(store) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (saving || !state.live) return;
-    const evening = { date: date.value, winner: winner.value, schissPlayer: player.value,
-      schissScore: Number(score.value), revision };
+    const evening = { date: date.value, winner: winner.value, schissPlayer: player.value || null,
+      schissScore: score.value === "" ? null : Number(score.value), revision };
     try { validateEvening(evening); } catch (error) { feedback.textContent = error.message; return; }
     saving = true;
     renderControls();
